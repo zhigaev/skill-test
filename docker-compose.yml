@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: frontend
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:5007
+      - VITE_APP_NAME=Student Management System
+      - VITE_APP_VERSION=1.0.0
+    ports:
+      - "5173:5173"
+
+  backend:
+    build:
+      context: backend
+    environment:
+      - NODE_ENV=development
+      - PORT=5007
+      - DATABASE_URL=postgresql://postgres:Pa$$w0rd@postgres:5432/school_mgmt
+      - JWT_ACCESS_TOKEN_SECRET=your_access_token_secret
+      - JWT_REFRESH_TOKEN_SECRET=your_refresh_token_secret
+      - CSRF_TOKEN_SECRET=your_csrf_secret
+      - JWT_ACCESS_TOKEN_TIME_IN_MS=900000
+      - JWT_REFRESH_TOKEN_TIME_IN_MS=28800000
+      - CSRF_TOKEN_TIME_IN_MS=950000
+      - MAIL_FROM_USER=your-email@domain.com
+      - EMAIL_VERIFICATION_TOKEN_SECRET=your_email_verification_secret
+      - EMAIL_VERIFICATION_TOKEN_TIME_IN_MS=18000000
+      - PASSWORD_SETUP_TOKEN_TIME_IN_MS=300000
+      - PASSWORD_SETUP_TOKEN_SECRET=your_password_setup_secret
+      - UI_URL=http://localhost:5173
+      - API_URL=http://localhost:5007
+      - COOKIE_DOMAIN=localhost
+      - RESEND_API_KEY=your_resend_api_key
+    ports:
+      - "5007:5007"
+
+  postgres:
+    image: postgres:15
+    shm_size: 128mb
+    environment:
+      - POSTGRES_PASSWORD=Pa$$w0rd
+      - POSTGRES_DB=school_mgmt
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./seed_db:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
